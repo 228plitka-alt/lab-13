@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="manifest.json">
+    <meta name="description" content="Персональный учебный планировщик StudyDay">
+    <title>StudyDay — Учебный планировщик</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/additional-styles.css">
+</head>
+<body>
+<div class="app">
+    <header class="header">
+        <div class="header-logo">
+            <div class="logo-icon">S</div>
+            <span>StudyDay</span>
+        </div>
+        <div class="header-date" id="currentDate"></div>
+    </header>
+
+    <main class="main">
+        <!-- Раздел 1. Расписание -->
+        <div id="scheduleView" class="page-view">
+            <section class="greeting">
+                <div>
+                    <p class="subtitle">ТВОЙ УЧЕБНЫЙ ПЛАНЕР</p>
+                    <h1>Планируй свой день</h1>
+                    <p class="description">Всё успеешь, если всё запланируешь.</p>
+                </div>
+                <div class="greeting-icon">📚</div>
+            </section>
+
+            <section class="week-section">
+                <div class="section-heading">
+                    <h2>Расписание</h2>
+                    <span id="selectedDate"></span>
+                </div>
+                <div class="week-days" id="weekDays"></div>
+            </section>
+
+            <section class="lessons-section">
+                <div class="section-heading">
+                    <h2>Мои занятия</h2>
+                    <span class="lesson-count" id="lessonCount">0 занятий</span>
+                </div>
+                <div id="lessonsList" class="lessons-list"></div>
+            </section>
+
+            <button class="add-button" id="addLessonBtn">
+                <span>＋</span> Добавить занятие
+            </button>
+        </div>
+
+        <!-- Раздел 2. Календарь -->
+        <section id="calendarView" class="page-view extra-view" hidden>
+            <div class="section-heading">
+                <h2>Календарь</h2>
+            </div>
+            <div class="calendar-panel">
+                <div class="calendar-header">
+                    <button type="button" class="calendar-nav" id="prevMonth" aria-label="Предыдущий месяц">‹</button>
+                    <h2 id="calendarMonth"></h2>
+                    <button type="button" class="calendar-nav" id="nextMonth" aria-label="Следующий месяц">›</button>
+                </div>
+                <div class="calendar-grid calendar-weekdays">
+                    <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div>
+                    <div>Пт</div><div>Сб</div><div>Вс</div>
+                </div>
+                <div class="calendar-grid" id="calendarDays"></div>
+            </div>
+            <div class="calendar-agenda-panel">
+                <h3 id="calendarSelectedDate"></h3>
+                <div id="calendarAgenda"></div>
+            </div>
+            <div class="calendar-legend">
+                <span class="legend-dot"></span> Есть запланированные занятия
+            </div>
+        </section>
+
+        <!-- Раздел 3. Статистика -->
+        <section id="statsView" class="page-view extra-view" hidden>
+            <div class="section-heading">
+                <h2>Статистика</h2>
+                <span id="statsPeriod">За неделю</span>
+            </div>
+            <div class="stats-range">
+                <button type="button" class="stats-range-button active" data-range="week">Неделя</button>
+                <button type="button" class="stats-range-button" data-range="month">Месяц</button>
+                <button type="button" class="stats-range-button" data-range="year">Год</button>
+                <button type="button" class="stats-range-button" data-range="all">Всё время</button>
+            </div>
+            <div class="stats-overview">
+                <div class="stats-main-number">
+                    <span class="stat-label">Выполнено занятий</span>
+                    <strong id="statCompleted">0</strong>
+                    <small><span id="statTotal">0</span> всего · <span id="statRemaining">0</span> осталось</small>
+                </div>
+                <div class="progress-ring" id="progressRing">
+                    <div class="progress-ring-inner">
+                        <strong id="statPercent">0%</strong>
+                        <span>выполнено</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-detail-card">
+                <h3>По категориям</h3>
+                <div id="categoryStats" class="stats-list"></div>
+            </div>
+            <div class="stats-detail-card">
+                <h3>Приоритеты</h3>
+                <div id="priorityStats" class="stats-list"></div>
+            </div>
+            <p id="progressMessage" class="calendar-hint"></p>
+        </section>
+
+        <!-- Форма добавления / редактирования -->
+        <div class="modal" id="lessonModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">Новое занятие</h2>
+                    <button id="closeModal" class="close-button" type="button">×</button>
+                </div>
+                <form id="lessonForm">
+                    <label for="lessonTitle">Название занятия</label>
+                    <input type="text" id="lessonTitle" placeholder="Например, Математика" required>
+
+                    <label for="lessonDate">Дата</label>
+                    <input type="date" id="lessonDate" required>
+
+                    <label for="lessonTime">Время</label>
+                    <input type="time" id="lessonTime" required>
+
+                    <label for="lessonRoom">Аудитория</label>
+                    <input type="text" id="lessonRoom" placeholder="Например, 405" required>
+
+                    <label for="lessonColor">Цвет занятия</label>
+                    <select id="lessonColor">
+                        <option value="#2563eb">Синий</option>
+                        <option value="#9333ea">Фиолетовый</option>
+                        <option value="#059669">Зелёный</option>
+                        <option value="#ea580c">Оранжевый</option>
+                        <option value="#db2777">Розовый</option>
+                    </select>
+
+                    <label for="lessonCategory">Категория</label>
+                    <select id="lessonCategory">
+                        <option value="Учёба">Учёба</option>
+                        <option value="Работа">Работа</option>
+                        <option value="Личное">Личное</option>
+                        <option value="Другое">Другое</option>
+                    </select>
+
+                    <label for="lessonPriority">Приоритет</label>
+                    <select id="lessonPriority">
+                        <option value="Высокий">Высокий</option>
+                        <option value="Средний" selected>Средний</option>
+                        <option value="Низкий">Низкий</option>
+                    </select>
+
+                    <div class="modal-buttons">
+                        <button type="button" id="cancelModal">Отмена</button>
+                        <button type="submit" class="save-button">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" id="scheduleTab" type="button" data-view="schedule">
+            <span>▦</span> Расписание
+        </button>
+        <button class="nav-item" id="calendarTab" type="button" data-view="calendar">
+            <span>▣</span> Календарь
+        </button>
+        <button class="nav-item" id="statsTab" type="button" data-view="stats">
+            <span>▥</span> Статистика
+        </button>
+    </nav>
+</div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script src="js/sw-register.js"></script>
+</body>
+</html>
